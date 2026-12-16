@@ -1,0 +1,486 @@
+{
+  "id": "crmCleanup3Rset",
+  "name": "CRM cleanup 3: reset the demo list",
+  "active": false,
+  "nodes": [
+    {
+      "id": "About",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ],
+      "parameters": {
+        "content": "## Reset the demo list\nRuns before each job, never during one. The seed list in the repo is the only source. It touches only records whose key starts with `demo-`, writes only what differs, and stops if more than 300 records would change.",
+        "width": 1120,
+        "height": 200,
+        "color": 7
+      }
+    },
+    {
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "get-the-seed-list",
+      "name": "Get the seed list",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://crm-cleanup.mosalah-77.workers.dev/data/{{ $json.job.list }}.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "once",
+      "name": "Once",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        380,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "read-airtable-rows",
+      "name": "Read Airtable rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.airtable.com/v0/YOUR_BASE_ID/Enrolments?pageSize=100&filterByFormula={{ encodeURIComponent(\"AND({list}='\" + $('Start').first().json.job.list + \"',LEFT({record_key},5)='demo-')\") }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "offset",
+                    "value": "={{ $response.body.offset }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.offset }}",
+              "limitPagesFetched": true,
+              "maxRequests": 10
+            }
+          }
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "YOUR_AIRTABLE_CREDENTIAL",
+          "name": "Airtable CRM Demo"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "read-hubspot-contacts",
+      "name": "Read HubSpot contacts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/read",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ idProperty: 'demo_key', properties: ['demo_key', 'firstname', 'lastname', 'email', 'phone', 'duplicate_of'], inputs: $('Get the seed list').all().map((i) => ({ id: i.json.record_key })) }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "YOUR_HUBSPOT_CREDENTIAL",
+          "name": "HubSpot Service Key account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "executeOnce": true
+    },
+    {
+      "id": "plan-the-reset",
+      "name": "Plan the reset",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Cleaning and matching rules. Plain JS, no imports: the same file runs in the browser, in the\n// Cloudflare Worker, in Node (tests) and inside the n8n Code nodes (pasted in by scripts/build-workflows.js).\n\nconst AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';\nconst NAME_VARIANTS = { mohammed: 'mohamed', muhammad: 'mohamed', mohammad: 'mohamed', muhammed: 'mohamed' };\n// Arabic spelling (after normalising) to the English key. A name that isn't here never matches across scripts.\nconst AR_TO_EN = {\n  محمد: 'mohamed', احمد: 'ahmed', محمود: 'mahmoud', مصطفي: 'mostafa', علي: 'ali', عمر: 'omar', عمرو: 'amr', خالد: 'khaled',\n  حسن: 'hassan', حسين: 'hussein', ابراهيم: 'ibrahim', يوسف: 'youssef', كريم: 'karim', طارق: 'tarek', هشام: 'hesham',\n  سيد: 'sayed', سمير: 'samir', ياسر: 'yasser', وليد: 'walid', شريف: 'sherif', عادل: 'adel', جمال: 'gamal', نبيل: 'nabil',\n  فاطمه: 'fatma', ساره: 'sara', مريم: 'mariam', نور: 'nour', ليلي: 'laila', هدي: 'hoda', مني: 'mona', دينا: 'dina',\n  ياسمين: 'yasmine', سلمي: 'salma', هبه: 'heba', رانيا: 'rania', امينه: 'amina', نادين: 'nadine', ريم: 'reem',\n  عبدالرحمن: 'abdelrahman', عبدالله: 'abdallah', فاروق: 'farouk', منصور: 'mansour',\n};\nconst FIELDS = ['name', 'email', 'phone', 'course', 'start_date', 'status'];\nconst MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];\n\n// Trims, collapses spaces and turns Arabic digits into 0-9.\nfunction clean(s) {\n  if (s == null) return '';\n  return String(s).trim().replace(/\\s+/g, ' ').replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));\n}\n\n// Lowercased email, or null when it doesn't look like one. Flag it, never guess.\nfunction normEmail(s) {\n  const e = clean(s).toLowerCase();\n  return /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(e) ? e : null;\n}\n\n// Egyptian mobiles become +201XXXXXXXXX. Anything else returns null (flagged, never matched on).\nfunction normPhone(s) {\n  let d = clean(s).replace(/[\\s\\-().]/g, '');\n  if (d.startsWith('+')) d = d.slice(1);\n  else if (d.startsWith('00')) d = d.slice(2);\n  if (/^01\\d{9}$/.test(d)) d = '2' + d;\n  return /^201\\d{9}$/.test(d) ? '+' + d : null;\n}\n\n// YYYY-MM-DD, or null when the day and month could be swapped (03/04/2026) or the date doesn't exist.\nfunction normDate(s) {\n  const t = clean(s).toLowerCase();\n  let y, m, d, x;\n  if ((x = t.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})$/))) [, y, m, d] = x.map(Number);\n  else if ((x = t.match(/^(\\d{1,2}) ([a-z]{3})[a-z]* (\\d{4})$/))) { d = +x[1]; m = MONTHS.indexOf(x[2]) + 1; y = +x[3]; }\n  else if ((x = t.match(/^(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4})$/))) {\n    d = +x[1]; m = +x[2]; y = +x[3];\n    if (m > 12) [d, m] = [m, d];\n    else if (d <= 12 && d !== m) return null;\n  } else return null;\n  const date = new Date(Date.UTC(y, m - 1, d));\n  if (date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;\n  return date.toISOString().slice(0, 10);\n}\n\n// Comparison key only; the original spelling is kept on the record.\nfunction nameKey(s) {\n  let n = clean(s).toLowerCase();\n  if (/[؀-ۿ]/.test(n)) {\n    n = n.replace(/[ً-ْٰـ]/g, '')\n      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')\n      .replace(/(^|\\s)عبد\\s+ال/g, '$1عبدال');\n    return n.split(/\\s+/).map((w) => AR_TO_EN[w] || (w.startsWith('ال') && AR_TO_EN[w.slice(2)]) || w).join(' ');\n  }\n  n = n.replace(/\\babd\\s*(?:el|al|ul)?[\\s-]*(rahman|aziz|hamid|halim|kader|latif|moneim|fattah|nasser|salam|wahab|ghani)\\b/g, 'abdel$1')\n    .replace(/\\b(el|al)[\\s-]+/g, '').replace(/[^a-z\\s]/g, ' ');\n  return n.split(/\\s+/).filter(Boolean).map((w) => NAME_VARIANTS[w] || w).join(' ');\n}\n\nfunction nameKeys(r) {\n  return [nameKey(r.name), nameKey(r.name_ar)].filter(Boolean);\n}\n\n// One row cleaned: the new values, what changed and what a person should look at.\nfunction cleanRecord(r) {\n  const values = {}, changes = [], flags = [];\n  const norm = { email: normEmail, phone: normPhone, start_date: normDate };\n  const why = { email: 'not a complete email address', phone: 'not an Egyptian mobile number', start_date: 'day and month are unclear' };\n  for (const f of [...FIELDS, 'name_ar']) {\n    const before = r[f] == null ? '' : String(r[f]);\n    const tidy = f === 'status' ? clean(before).toLowerCase() : clean(before);\n    const fixed = tidy && norm[f] ? norm[f](tidy) : tidy;\n    if (fixed === null) flags.push({ field: f, value: before, why: why[f] });\n    values[f] = fixed === null ? before : fixed;\n    if (values[f] !== before) changes.push({ field: f, before, after: values[f] });\n  }\n  return { values, changes, flags };\n}\n\n// First row that fits, as in the README's rule table.\nfunction classify(a, b) {\n  const ea = normEmail(a.email), eb = normEmail(b.email);\n  const pa = normPhone(a.phone), pb = normPhone(b.phone);\n  const ka = nameKeys(a), kb = nameKeys(b);\n  const agree = ka.some((k) => kb.includes(k));\n  if (ea && eb && pa && pb && ea !== eb && pa !== pb) return { result: 'Separate', reason: 'emails and phones all differ' };\n  const sameEmail = ea && ea === eb, samePhone = pa && pa === pb;\n  const shared = sameEmail && samePhone ? 'email and phone' : sameEmail ? 'email' : samePhone ? 'phone' : null;\n  if (shared && agree) return { result: 'Likely same', reason: `Same ${shared} and a matching name.` };\n  if (shared) return { result: 'Check', reason: `Same ${shared} but different names. They may be relatives, or share an office.` };\n  const da = normDate(a.start_date);\n  if (agree && clean(a.course) && clean(a.course).toLowerCase() === clean(b.course).toLowerCase() && da && da === normDate(b.start_date)\n      && (!ea || !eb || !pa || !pb)) return { result: 'Check', reason: 'Same name, course and start date. One record has no email or phone to compare.' };\n  return { result: 'Separate', reason: 'no rule matched' };\n}\n\n// Every pair that isn't separate.\n// shortcut: O(n²) pair scan, fine for lists of a few hundred; block by email and phone if they grow.\nfunction findPairs(records) {\n  const pairs = [];\n  for (let i = 0; i < records.length; i++)\n    for (let j = i + 1; j < records.length; j++) {\n      const c = classify(records[i], records[j]);\n      if (c.result !== 'Separate') pairs.push({ a: records[i].record_key, b: records[j].record_key, ...c });\n    }\n  return pairs;\n}\n\n// Joins linked pairs into groups. Three or more records always go to Check.\nfunction findGroups(records) {\n  const pairs = findPairs(records);\n  const parent = {};\n  const find = (x) => ((parent[x] ??= x) === x ? x : (parent[x] = find(parent[x])));\n  for (const p of pairs) parent[find(p.b)] = find(p.a);\n  const groups = {};\n  for (const r of records) if (parent[r.record_key]) (groups[find(r.record_key)] ??= []).push(r.record_key);\n  return Object.values(groups).map((members) => {\n    const own = pairs.filter((p) => members.includes(p.a));\n    const sure = members.length === 2 && own[0].result === 'Likely same';\n    // With three or more, only the ones that probably match start out ticked.\n    const likely = members.filter((m) => own.some((p) => p.result === 'Likely same' && (p.a === m || p.b === m)));\n    return {\n      id: members[0], members, suggested: members.length === 2 ? members : likely, result: sure ? 'Likely same' : 'Check',\n      reason: members.length > 2 ? `These ${members.length} records share contact details. Tick the ones that belong to the same student.` : own[0].reason,\n    };\n  });\n}\n\nconst usable = (r, f) => {\n  const v = cleanRecord(r);\n  return v.values[f] && !v.flags.some((x) => x.field === f) ? v.values[f] : '';\n};\n\n// Keep a record HubSpot already has, then the fullest, then the oldest (lowest key).\nfunction pickKeeper(records) {\n  const score = (r) => (r.in_hubspot ? 100 : 0) + FIELDS.filter((f) => usable(r, f)).length;\n  return [...records].sort((a, b) => score(b) - score(a) || (a.record_key < b.record_key ? -1 : 1))[0];\n}\n\n// Fields where the records hold different usable values, so a person has to choose.\nfunction findConflicts(records) {\n  return FIELDS.filter((f) => f !== 'name').flatMap((f) => {\n    const options = [...new Set(records.map((r) => usable(r, f)).filter(Boolean))];\n    return options.length > 1 ? [{ field: f, options }] : [];\n  });\n}\n\n// The kept record after the merge. picks = { field: value a person chose }. Blanks never replace values.\nfunction mergeRecords(records, keeper, picks = {}) {\n  const others = records.filter((r) => r !== keeper);\n  const own = cleanRecord(keeper).values, out = { name: own.name || others.map((r) => clean(r.name)).find(Boolean) || '' };\n  if (own.name_ar || others.some((r) => clean(r.name_ar))) out.name_ar = own.name_ar || others.map((r) => clean(r.name_ar)).find(Boolean);\n  for (const f of FIELDS.slice(1)) {\n    const options = records.map((r) => usable(r, f)).filter(Boolean);\n    const picked = options.includes(picks[f]) ? picks[f] : '';\n    out[f] = picked || usable(keeper, f) || others.map((r) => usable(r, f)).find(Boolean) || own[f];\n  }\n  return out;\n}\n\n// \"Abdel Rahman Ali\" is first name \"Abdel Rahman\", last name \"Ali\".\nfunction splitName(name) {\n  const m = clean(name).match(/^((?:abd(?:el|al|ul)?\\s+(?:el\\s+|al\\s+)?|عبد\\s+)?\\S+)\\s*(.*)$/i);\n  return m ? { firstname: m[1], lastname: m[2] } : { firstname: '', lastname: '' };\n}\n\n// Contact values as HubSpot should hold them. A bad email is left out, because HubSpot rejects it.\nfunction toContact(r) {\n  return { ...splitName(r.name || r.name_ar), email: normEmail(r.email) || '', phone: clean(r.phone) };\n}\n\n// Everything that has to be written for one approved person: old and new values, record by record.\n// The Worker and n8n both run this; n8n refuses to write when the two answers differ.\nfunction planPerson(records, picks, emailsTaken = []) {\n  const keeper = pickKeeper(records);\n  const merged = mergeRecords(records, keeper, picks);\n  const airtable = records.map((r) => {\n    const set = r === keeper ? merged : { duplicate_of: keeper.record_key };\n    const key = Object.keys(set).filter((f) => (r[f] ?? '') !== set[f]);\n    return { key: r.record_key, old: Object.fromEntries(key.map((f) => [f, r[f] ?? ''])), new: Object.fromEntries(key.map((f) => [f, set[f]])) };\n  }).filter((c) => Object.keys(c.new).length);\n\n  const contact = toContact(merged);\n  const note = emailsTaken.includes(contact.email) ? 'Another HubSpot contact already has this email, so this one is saved without it.' : '';\n  if (note) contact.email = '';\n  // HubSpot allows an email on one contact only, so it leaves the duplicate before the kept contact gets it.\n  const hubspot = records.filter((r) => r.in_hubspot && r !== keeper).map((r) => {\n    const was = toContact(r), moved = was.email && was.email === contact.email;\n    return { key: r.record_key, old: { duplicate_of: '', ...(moved && { email: was.email }) }, new: { duplicate_of: keeper.record_key, ...(moved && { email: '' }) } };\n  });\n  if (keeper.in_hubspot) {\n    const was = toContact(keeper), f = Object.keys(contact).filter((k) => was[k] !== contact[k]);\n    if (f.length) hubspot.push({ key: keeper.record_key, old: Object.fromEntries(f.map((k) => [k, was[k]])), new: Object.fromEntries(f.map((k) => [k, contact[k]])) });\n  } else hubspot.push({ key: keeper.record_key, old: null, new: contact });\n  return { keep: keeper.record_key, label: merged.name || merged.name_ar, airtable, hubspot, note };\n}\n\n// Where one record stands: 'write' (still as reviewed), 'already' (has the new values) or 'changed' (someone edited it).\n// before/after null means the record should not exist.\nfunction compareLive(live, before, after) {\n  const same = (want) => (want === null ? !live : !!live && Object.keys(want).every((k) => clean(live[k]).toLowerCase() === clean(want[k]).toLowerCase()));\n  if (same(after)) return 'already';\n  return same(before) ? 'write' : 'changed';\n}\n\n// Compares the live demo records with the seed list and lists the writes that put them back.\nconst { list } = $('Start').first().json.job;\nconst seed = $('Get the seed list').all().map((i) => i.json);\nconst bySeed = Object.fromEntries(seed.map((r) => [r.record_key, r]));\nconst FIELD = ['name', 'name_ar', 'email', 'phone', 'course', 'start_date', 'status', 'source', 'duplicate_of'];\nconst BASE = 'https://api.airtable.com/v0/YOUR_BASE_ID/Enrolments';\nconst chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));\n\nconst live = {}, strays = [];\nfor (const r of $('Read Airtable rows').all().flatMap((i) => i.json.records ?? [])) {\n  const k = r.fields.record_key;\n  if (!String(k).startsWith('demo-')) continue;\n  if (!bySeed[k] || live[k]) strays.push(r.id); else live[k] = r.fields;\n}\nconst rows = seed.filter((r) => !live[r.record_key] || FIELD.some((f) => (live[r.record_key][f] ?? '') !== (r[f] ?? '')))\n  .map((r) => ({ fields: { record_key: r.record_key, list, ...Object.fromEntries(FIELD.map((f) => [f, r[f] ?? ''])) } }));\n\nconst contacts = Object.fromEntries($('Read HubSpot contacts').all().flatMap((i) => i.json.results ?? []).map((c) => [c.properties.demo_key, { id: c.id, ...c.properties }]));\nconst extra = Object.values(contacts).filter((c) => !bySeed[c.demo_key]?.in_hubspot).map((c) => ({ id: c.id }));\nconst want = seed.filter((r) => r.in_hubspot).map((r) => ({ key: r.record_key, ...toContact(r), duplicate_of: '' }))\n  .filter(({ key, ...w }) => !contacts[key] || Object.keys(w).some((f) => clean(contacts[key][f]).toLowerCase() !== clean(w[f]).toLowerCase()));\nconst upsert = (a) => ({ inputs: a.map(({ key, ...w }) => ({ idProperty: 'demo_key', id: key, properties: { demo_key: key, ...w } })) });\n\nconst total = rows.length + strays.length + extra.length + want.length;\nif (total > 300) throw new Error(`The reset would change ${total} records. The limit is 300, so nothing was written.`);\n\nconst HS = 'https://api.hubapi.com/crm/v3/objects/contacts/batch/';\nconst ops = [\n  ...chunk(strays, 10).map((ids) => ({ system: 'airtable', method: 'DELETE', url: `${BASE}?${ids.map((id) => `records[]=${id}`).join('&')}`, body: {} })),\n  ...chunk(rows, 10).map((records) => ({ system: 'airtable', method: 'PATCH', url: BASE, body: { performUpsert: { fieldsToMergeOn: ['record_key'] }, records } })),\n  ...(extra.length ? [{ system: 'hubspot', method: 'POST', url: HS + 'archive', body: { inputs: extra } }] : []),\n  // Contacts that give up an email go first, because HubSpot allows each email once.\n  ...[want.filter((w) => !w.email), want.filter((w) => w.email)].filter((a) => a.length).map((a) => ({ system: 'hubspot', method: 'POST', url: HS + 'upsert', body: upsert(a) })),\n];\nconst parts = [rows.length && `${rows.length} Airtable rows put back`, strays.length && `${strays.length} extra rows removed`, extra.length && `${extra.length} HubSpot contacts from the last run removed`, want.length && `${want.length} HubSpot contacts put back`].filter(Boolean);\nconst text = `Reset list ${list.toUpperCase()} to its starting state: ${parts.join(', ') || 'nothing had changed'}.`;\nreturn (ops.length ? ops : [{ system: 'none' }]).map((op) => ({ json: { ...op, text } }));\n"
+      }
+    },
+    {
+      "id": "one-write-at-a-time",
+      "name": "One write at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1160,
+        0
+      ],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "reset-done",
+      "name": "Reset done",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        -140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Start').first().json.job.id, type: 'reset', text: $('Plan the reset').first().json.text }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "executeOnce": true
+    },
+    {
+      "id": "which-system-",
+      "name": "Which system?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1380,
+        60
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "0",
+                    "leftValue": "={{ $json.system }}",
+                    "rightValue": "airtable",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "airtable"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "1",
+                    "leftValue": "={{ $json.system }}",
+                    "rightValue": "hubspot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "hubspot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "2",
+                    "leftValue": "={{ $json.system }}",
+                    "rightValue": "none",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "none"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "airtable",
+      "name": "Airtable",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        0
+      ],
+      "parameters": {
+        "method": "={{ $json.method }}",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "YOUR_AIRTABLE_CREDENTIAL",
+          "name": "Airtable CRM Demo"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "hubspot",
+      "name": "HubSpot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "YOUR_HUBSPOT_CREDENTIAL",
+          "name": "HubSpot Service Key account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Get the seed list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the seed list": {
+      "main": [
+        [
+          {
+            "node": "Once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Once": {
+      "main": [
+        [
+          {
+            "node": "Read Airtable rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Airtable rows": {
+      "main": [
+        [
+          {
+            "node": "Read HubSpot contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read HubSpot contacts": {
+      "main": [
+        [
+          {
+            "node": "Plan the reset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan the reset": {
+      "main": [
+        [
+          {
+            "node": "One write at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One write at a time": {
+      "main": [
+        [
+          {
+            "node": "Reset done",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Which system?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which system?": {
+      "main": [
+        [
+          {
+            "node": "Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "One write at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable": {
+      "main": [
+        [
+          {
+            "node": "One write at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot": {
+      "main": [
+        [
+          {
+            "node": "One write at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "crmCleanup4Crsh"
+  }
+}

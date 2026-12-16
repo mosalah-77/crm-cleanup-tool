@@ -1,0 +1,79 @@
+{
+  "id": "crmCleanup4Crsh",
+  "name": "CRM cleanup 4: report a crash",
+  "active": false,
+  "nodes": [
+    {
+      "id": "About",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -200
+      ],
+      "parameters": {
+        "content": "## Report a crash\nIf a run fails, the page is told where it stopped and shows a Restart button. The error text stays in n8n.",
+        "width": 760,
+        "height": 150,
+        "color": 7
+      }
+    },
+    {
+      "id": "when-a-run-fails",
+      "name": "When a run fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "tell-the-page",
+      "name": "Tell the page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ type: 'crash', text: 'n8n stopped with an error at the step “' + ($json.execution?.lastNodeExecuted || 'unknown') + '”. Press Restart to carry on.' }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "When a run fails": {
+      "main": [
+        [
+          {
+            "node": "Tell the page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

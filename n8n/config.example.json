@@ -1,0 +1,9 @@
+{
+  "worker_url": "https://crm-cleanup.mosalah-77.workers.dev",
+  "airtable_base": "YOUR_BASE_ID",
+  "credentials": {
+    "page": { "id": "YOUR_HEADER_AUTH_CREDENTIAL", "name": "CRM cleanup demo page key" },
+    "airtable": { "id": "YOUR_AIRTABLE_CREDENTIAL", "name": "Airtable CRM Demo" },
+    "hubspot": { "id": "YOUR_HUBSPOT_CREDENTIAL", "name": "HubSpot Service Key account" }
+  }
+}

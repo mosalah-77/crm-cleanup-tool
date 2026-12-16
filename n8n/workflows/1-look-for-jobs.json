@@ -1,0 +1,160 @@
+{
+  "id": "crmCleanup1Poll",
+  "name": "CRM cleanup 1: look for approved jobs",
+  "active": false,
+  "nodes": [
+    {
+      "id": "About",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -220
+      ],
+      "parameters": {
+        "content": "## Look for approved jobs\nEvery 15 seconds n8n asks the demo page whether someone approved a job. n8n always calls out, so nothing on the internet can reach this machine. The page hands out one job at a time.",
+        "width": 900,
+        "height": 170,
+        "color": 7
+      }
+    },
+    {
+      "id": "every-15-seconds",
+      "name": "Every 15 seconds",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "any-work-",
+      "name": "Any work?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "got-a-job-",
+      "name": "Got a job?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ !!$json.job }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "run-the-job",
+      "name": "Run the job",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        -20
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "crmCleanup2Run0"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 seconds": {
+      "main": [
+        [
+          {
+            "node": "Any work?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any work?": {
+      "main": [
+        [
+          {
+            "node": "Got a job?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Got a job?": {
+      "main": [
+        [
+          {
+            "node": "Run the job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

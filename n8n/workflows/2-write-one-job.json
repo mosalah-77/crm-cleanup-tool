@@ -1,0 +1,1486 @@
+{
+  "id": "crmCleanup2Run0",
+  "name": "CRM cleanup 2: write one approved job",
+  "active": false,
+  "nodes": [
+    {
+      "id": "Note reset",
+      "name": "Note reset",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ],
+      "parameters": {
+        "content": "## 1. Set the stage\nThe demo list goes back to its starting state, unless this is an undo or a restart.",
+        "width": 1060,
+        "height": 460,
+        "color": 4
+      }
+    },
+    {
+      "id": "Note check",
+      "name": "Note check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        -260
+      ],
+      "parameters": {
+        "content": "## 2. Read before writing\nReads both systems, then works the change out again with the same rules the page uses. Edited records are skipped.",
+        "width": 1060,
+        "height": 460,
+        "color": 5
+      }
+    },
+    {
+      "id": "Note write",
+      "name": "Note write",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        -420
+      ],
+      "parameters": {
+        "content": "## 3. Write, then report\nAirtable first, HubSpot second. A “too many requests” answer waits and goes back to step 2, so nothing is written twice.",
+        "width": 1780,
+        "height": 820,
+        "color": 6
+      }
+    },
+    {
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "needs-a-reset-",
+      "name": "Needs a reset?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.job.needs_reset }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "reset-the-demo-list",
+      "name": "Reset the demo list",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        -100
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "crmCleanup3Rset"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "pretend-a-colleague-edits-",
+      "name": "Pretend a colleague edits?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ !!$('Start').first().json.job.edit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "edit-one-record",
+      "name": "Edit one record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        -100
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "https://api.airtable.com/v0/YOUR_BASE_ID/Enrolments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ performUpsert: { fieldsToMergeOn: ['record_key'] }, records: [{ fields: { record_key: $('Start').first().json.job.edit.record_key, phone: $('Start').first().json.job.edit.phone } }] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "YOUR_AIRTABLE_CREDENTIAL",
+          "name": "Airtable CRM Demo"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "log-the-edit",
+      "name": "Log the edit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Start').first().json.job.id, type: 'edited', text: $('Start').first().json.job.edit.text }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "next-person",
+      "name": "Next person",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/next",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Start').first().json.job.id }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "anyone-left-",
+      "name": "Anyone left?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ !!$json.item }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "finish",
+      "name": "Finish",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Start').first().json.job.id, type: 'finish' }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "read-airtable",
+      "name": "Read Airtable",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        -100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.airtable.com/v0/YOUR_BASE_ID/Enrolments?filterByFormula={{ encodeURIComponent('OR(' + $json.item.members.map((k) => \"{record_key}='\" + k + \"'\").join(',') + ')') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "YOUR_AIRTABLE_CREDENTIAL",
+          "name": "Airtable CRM Demo"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "read-hubspot",
+      "name": "Read HubSpot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1640,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/read",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ idProperty: 'demo_key', properties: ['demo_key', 'firstname', 'lastname', 'email', 'phone', 'duplicate_of'], inputs: $('Next person').first().json.item.hubspot.map((c) => ({ id: c.key })) }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "YOUR_HUBSPOT_CREDENTIAL",
+          "name": "HubSpot Service Key account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "recheck-against-live-records",
+      "name": "Recheck against live records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "// Cleaning and matching rules. Plain JS, no imports: the same file runs in the browser, in the\n// Cloudflare Worker, in Node (tests) and inside the n8n Code nodes (pasted in by scripts/build-workflows.js).\n\nconst AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';\nconst NAME_VARIANTS = { mohammed: 'mohamed', muhammad: 'mohamed', mohammad: 'mohamed', muhammed: 'mohamed' };\n// Arabic spelling (after normalising) to the English key. A name that isn't here never matches across scripts.\nconst AR_TO_EN = {\n  محمد: 'mohamed', احمد: 'ahmed', محمود: 'mahmoud', مصطفي: 'mostafa', علي: 'ali', عمر: 'omar', عمرو: 'amr', خالد: 'khaled',\n  حسن: 'hassan', حسين: 'hussein', ابراهيم: 'ibrahim', يوسف: 'youssef', كريم: 'karim', طارق: 'tarek', هشام: 'hesham',\n  سيد: 'sayed', سمير: 'samir', ياسر: 'yasser', وليد: 'walid', شريف: 'sherif', عادل: 'adel', جمال: 'gamal', نبيل: 'nabil',\n  فاطمه: 'fatma', ساره: 'sara', مريم: 'mariam', نور: 'nour', ليلي: 'laila', هدي: 'hoda', مني: 'mona', دينا: 'dina',\n  ياسمين: 'yasmine', سلمي: 'salma', هبه: 'heba', رانيا: 'rania', امينه: 'amina', نادين: 'nadine', ريم: 'reem',\n  عبدالرحمن: 'abdelrahman', عبدالله: 'abdallah', فاروق: 'farouk', منصور: 'mansour',\n};\nconst FIELDS = ['name', 'email', 'phone', 'course', 'start_date', 'status'];\nconst MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];\n\n// Trims, collapses spaces and turns Arabic digits into 0-9.\nfunction clean(s) {\n  if (s == null) return '';\n  return String(s).trim().replace(/\\s+/g, ' ').replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));\n}\n\n// Lowercased email, or null when it doesn't look like one. Flag it, never guess.\nfunction normEmail(s) {\n  const e = clean(s).toLowerCase();\n  return /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(e) ? e : null;\n}\n\n// Egyptian mobiles become +201XXXXXXXXX. Anything else returns null (flagged, never matched on).\nfunction normPhone(s) {\n  let d = clean(s).replace(/[\\s\\-().]/g, '');\n  if (d.startsWith('+')) d = d.slice(1);\n  else if (d.startsWith('00')) d = d.slice(2);\n  if (/^01\\d{9}$/.test(d)) d = '2' + d;\n  return /^201\\d{9}$/.test(d) ? '+' + d : null;\n}\n\n// YYYY-MM-DD, or null when the day and month could be swapped (03/04/2026) or the date doesn't exist.\nfunction normDate(s) {\n  const t = clean(s).toLowerCase();\n  let y, m, d, x;\n  if ((x = t.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})$/))) [, y, m, d] = x.map(Number);\n  else if ((x = t.match(/^(\\d{1,2}) ([a-z]{3})[a-z]* (\\d{4})$/))) { d = +x[1]; m = MONTHS.indexOf(x[2]) + 1; y = +x[3]; }\n  else if ((x = t.match(/^(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4})$/))) {\n    d = +x[1]; m = +x[2]; y = +x[3];\n    if (m > 12) [d, m] = [m, d];\n    else if (d <= 12 && d !== m) return null;\n  } else return null;\n  const date = new Date(Date.UTC(y, m - 1, d));\n  if (date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;\n  return date.toISOString().slice(0, 10);\n}\n\n// Comparison key only; the original spelling is kept on the record.\nfunction nameKey(s) {\n  let n = clean(s).toLowerCase();\n  if (/[؀-ۿ]/.test(n)) {\n    n = n.replace(/[ً-ْٰـ]/g, '')\n      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')\n      .replace(/(^|\\s)عبد\\s+ال/g, '$1عبدال');\n    return n.split(/\\s+/).map((w) => AR_TO_EN[w] || (w.startsWith('ال') && AR_TO_EN[w.slice(2)]) || w).join(' ');\n  }\n  n = n.replace(/\\babd\\s*(?:el|al|ul)?[\\s-]*(rahman|aziz|hamid|halim|kader|latif|moneim|fattah|nasser|salam|wahab|ghani)\\b/g, 'abdel$1')\n    .replace(/\\b(el|al)[\\s-]+/g, '').replace(/[^a-z\\s]/g, ' ');\n  return n.split(/\\s+/).filter(Boolean).map((w) => NAME_VARIANTS[w] || w).join(' ');\n}\n\nfunction nameKeys(r) {\n  return [nameKey(r.name), nameKey(r.name_ar)].filter(Boolean);\n}\n\n// One row cleaned: the new values, what changed and what a person should look at.\nfunction cleanRecord(r) {\n  const values = {}, changes = [], flags = [];\n  const norm = { email: normEmail, phone: normPhone, start_date: normDate };\n  const why = { email: 'not a complete email address', phone: 'not an Egyptian mobile number', start_date: 'day and month are unclear' };\n  for (const f of [...FIELDS, 'name_ar']) {\n    const before = r[f] == null ? '' : String(r[f]);\n    const tidy = f === 'status' ? clean(before).toLowerCase() : clean(before);\n    const fixed = tidy && norm[f] ? norm[f](tidy) : tidy;\n    if (fixed === null) flags.push({ field: f, value: before, why: why[f] });\n    values[f] = fixed === null ? before : fixed;\n    if (values[f] !== before) changes.push({ field: f, before, after: values[f] });\n  }\n  return { values, changes, flags };\n}\n\n// First row that fits, as in the README's rule table.\nfunction classify(a, b) {\n  const ea = normEmail(a.email), eb = normEmail(b.email);\n  const pa = normPhone(a.phone), pb = normPhone(b.phone);\n  const ka = nameKeys(a), kb = nameKeys(b);\n  const agree = ka.some((k) => kb.includes(k));\n  if (ea && eb && pa && pb && ea !== eb && pa !== pb) return { result: 'Separate', reason: 'emails and phones all differ' };\n  const sameEmail = ea && ea === eb, samePhone = pa && pa === pb;\n  const shared = sameEmail && samePhone ? 'email and phone' : sameEmail ? 'email' : samePhone ? 'phone' : null;\n  if (shared && agree) return { result: 'Likely same', reason: `Same ${shared} and a matching name.` };\n  if (shared) return { result: 'Check', reason: `Same ${shared} but different names. They may be relatives, or share an office.` };\n  const da = normDate(a.start_date);\n  if (agree && clean(a.course) && clean(a.course).toLowerCase() === clean(b.course).toLowerCase() && da && da === normDate(b.start_date)\n      && (!ea || !eb || !pa || !pb)) return { result: 'Check', reason: 'Same name, course and start date. One record has no email or phone to compare.' };\n  return { result: 'Separate', reason: 'no rule matched' };\n}\n\n// Every pair that isn't separate.\n// shortcut: O(n²) pair scan, fine for lists of a few hundred; block by email and phone if they grow.\nfunction findPairs(records) {\n  const pairs = [];\n  for (let i = 0; i < records.length; i++)\n    for (let j = i + 1; j < records.length; j++) {\n      const c = classify(records[i], records[j]);\n      if (c.result !== 'Separate') pairs.push({ a: records[i].record_key, b: records[j].record_key, ...c });\n    }\n  return pairs;\n}\n\n// Joins linked pairs into groups. Three or more records always go to Check.\nfunction findGroups(records) {\n  const pairs = findPairs(records);\n  const parent = {};\n  const find = (x) => ((parent[x] ??= x) === x ? x : (parent[x] = find(parent[x])));\n  for (const p of pairs) parent[find(p.b)] = find(p.a);\n  const groups = {};\n  for (const r of records) if (parent[r.record_key]) (groups[find(r.record_key)] ??= []).push(r.record_key);\n  return Object.values(groups).map((members) => {\n    const own = pairs.filter((p) => members.includes(p.a));\n    const sure = members.length === 2 && own[0].result === 'Likely same';\n    // With three or more, only the ones that probably match start out ticked.\n    const likely = members.filter((m) => own.some((p) => p.result === 'Likely same' && (p.a === m || p.b === m)));\n    return {\n      id: members[0], members, suggested: members.length === 2 ? members : likely, result: sure ? 'Likely same' : 'Check',\n      reason: members.length > 2 ? `These ${members.length} records share contact details. Tick the ones that belong to the same student.` : own[0].reason,\n    };\n  });\n}\n\nconst usable = (r, f) => {\n  const v = cleanRecord(r);\n  return v.values[f] && !v.flags.some((x) => x.field === f) ? v.values[f] : '';\n};\n\n// Keep a record HubSpot already has, then the fullest, then the oldest (lowest key).\nfunction pickKeeper(records) {\n  const score = (r) => (r.in_hubspot ? 100 : 0) + FIELDS.filter((f) => usable(r, f)).length;\n  return [...records].sort((a, b) => score(b) - score(a) || (a.record_key < b.record_key ? -1 : 1))[0];\n}\n\n// Fields where the records hold different usable values, so a person has to choose.\nfunction findConflicts(records) {\n  return FIELDS.filter((f) => f !== 'name').flatMap((f) => {\n    const options = [...new Set(records.map((r) => usable(r, f)).filter(Boolean))];\n    return options.length > 1 ? [{ field: f, options }] : [];\n  });\n}\n\n// The kept record after the merge. picks = { field: value a person chose }. Blanks never replace values.\nfunction mergeRecords(records, keeper, picks = {}) {\n  const others = records.filter((r) => r !== keeper);\n  const own = cleanRecord(keeper).values, out = { name: own.name || others.map((r) => clean(r.name)).find(Boolean) || '' };\n  if (own.name_ar || others.some((r) => clean(r.name_ar))) out.name_ar = own.name_ar || others.map((r) => clean(r.name_ar)).find(Boolean);\n  for (const f of FIELDS.slice(1)) {\n    const options = records.map((r) => usable(r, f)).filter(Boolean);\n    const picked = options.includes(picks[f]) ? picks[f] : '';\n    out[f] = picked || usable(keeper, f) || others.map((r) => usable(r, f)).find(Boolean) || own[f];\n  }\n  return out;\n}\n\n// \"Abdel Rahman Ali\" is first name \"Abdel Rahman\", last name \"Ali\".\nfunction splitName(name) {\n  const m = clean(name).match(/^((?:abd(?:el|al|ul)?\\s+(?:el\\s+|al\\s+)?|عبد\\s+)?\\S+)\\s*(.*)$/i);\n  return m ? { firstname: m[1], lastname: m[2] } : { firstname: '', lastname: '' };\n}\n\n// Contact values as HubSpot should hold them. A bad email is left out, because HubSpot rejects it.\nfunction toContact(r) {\n  return { ...splitName(r.name || r.name_ar), email: normEmail(r.email) || '', phone: clean(r.phone) };\n}\n\n// Everything that has to be written for one approved person: old and new values, record by record.\n// The Worker and n8n both run this; n8n refuses to write when the two answers differ.\nfunction planPerson(records, picks, emailsTaken = []) {\n  const keeper = pickKeeper(records);\n  const merged = mergeRecords(records, keeper, picks);\n  const airtable = records.map((r) => {\n    const set = r === keeper ? merged : { duplicate_of: keeper.record_key };\n    const key = Object.keys(set).filter((f) => (r[f] ?? '') !== set[f]);\n    return { key: r.record_key, old: Object.fromEntries(key.map((f) => [f, r[f] ?? ''])), new: Object.fromEntries(key.map((f) => [f, set[f]])) };\n  }).filter((c) => Object.keys(c.new).length);\n\n  const contact = toContact(merged);\n  const note = emailsTaken.includes(contact.email) ? 'Another HubSpot contact already has this email, so this one is saved without it.' : '';\n  if (note) contact.email = '';\n  // HubSpot allows an email on one contact only, so it leaves the duplicate before the kept contact gets it.\n  const hubspot = records.filter((r) => r.in_hubspot && r !== keeper).map((r) => {\n    const was = toContact(r), moved = was.email && was.email === contact.email;\n    return { key: r.record_key, old: { duplicate_of: '', ...(moved && { email: was.email }) }, new: { duplicate_of: keeper.record_key, ...(moved && { email: '' }) } };\n  });\n  if (keeper.in_hubspot) {\n    const was = toContact(keeper), f = Object.keys(contact).filter((k) => was[k] !== contact[k]);\n    if (f.length) hubspot.push({ key: keeper.record_key, old: Object.fromEntries(f.map((k) => [k, was[k]])), new: Object.fromEntries(f.map((k) => [k, contact[k]])) });\n  } else hubspot.push({ key: keeper.record_key, old: null, new: contact });\n  return { keep: keeper.record_key, label: merged.name || merged.name_ar, airtable, hubspot, note };\n}\n\n// Where one record stands: 'write' (still as reviewed), 'already' (has the new values) or 'changed' (someone edited it).\n// before/after null means the record should not exist.\nfunction compareLive(live, before, after) {\n  const same = (want) => (want === null ? !live : !!live && Object.keys(want).every((k) => clean(live[k]).toLowerCase() === clean(want[k]).toLowerCase()));\n  if (same(after)) return 'already';\n  return same(before) ? 'write' : 'changed';\n}\n\n// Works out this person's changes again from the live records, and refuses if the answer isn't the approved one.\nconst { item } = $('Next person').first().json;\nconst at = $('Read Airtable').first().json, hs = $('Read HubSpot').first().json;\nconst out = (action, extra = {}) => [{ json: { action, ...extra } }];\nconst since = $('Next person').first().json.kind === 'undo' ? 'after the run' : 'after it was reviewed';\nconst report = (status, text, note = '') => ({ status, seq: item.seq, note, text: `${item.label}: ${text}` });\n\nfor (const [system, res] of [['Airtable', at], ['HubSpot', hs]]) {\n  if (res.statusCode === 429) return out('wait', { system, seconds: Number(res.headers['retry-after']) || (system === 'Airtable' ? 30 : 10) });\n  if (res.statusCode >= 400) throw new Error(`${system} answered ${res.statusCode} to a read`);\n}\n\nconst fields = ['name', 'name_ar', 'email', 'phone', 'course', 'start_date', 'status', 'duplicate_of'];\nconst equal = (live, want) => fields.every((f) => (live[f] ?? '') === (want[f] ?? ''));\nconst liveRows = Object.fromEntries(at.body.records.map((r) => [r.fields.record_key, r.fields]));\nconst atWrites = [];\nfor (const row of item.rows) {\n  const live = liveRows[row.record_key], change = item.airtable.find((c) => c.key === row.record_key);\n  if (live && equal(live, { ...row, ...change?.new })) continue; // nothing to do, or done before a restart\n  if (!live || !equal(live, row)) return out('report', { report: report('changed', `skipped. Someone edited the record in Airtable ${since}.`, 'Edited since') });\n  atWrites.push({ fields: { record_key: change.key, ...change.new } });\n}\n\nconst contacts = Object.fromEntries((hs.body.results ?? []).map((c) => [c.properties.demo_key, { id: c.id, ...c.properties }]));\nconst hsWrites = [];\nfor (const c of item.hubspot) {\n  const state = compareLive(contacts[c.key], c.old, c.new);\n  if (state === 'already') continue;\n  if (state === 'changed') return out('report', { report: report('changed', `skipped. Someone edited the contact in HubSpot ${since}.`, 'Edited since') });\n  hsWrites.push(c.new === null\n    ? { what: 'removed', url: 'https://api.hubapi.com/crm/v3/objects/contacts/batch/archive', body: { inputs: [{ id: contacts[c.key].id }] } }\n    : { what: c.old === null ? 'created' : 'updated', url: 'https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert', body: { inputs: [{ idProperty: 'demo_key', id: c.key, properties: { demo_key: c.key, ...c.new } }] } });\n}\n\nif (!atWrites.length && !hsWrites.length) return out('report', { report: report('already', 'both systems already hold these values, so nothing was written twice.', 'Already written') });\n\nconst untouched = atWrites.length === item.airtable.length && hsWrites.length === item.hubspot.length;\nif ($('Next person').first().json.kind === 'write' && untouched) {\n  const mine = planPerson(item.rows.map((r) => ({ ...liveRows[r.record_key], ...(r.in_hubspot && { in_hubspot: true }) })), item.picks, item.taken);\n  const shape = (p) => JSON.stringify([p.keep, p.airtable.map((c) => [c.key, Object.entries(c.new).sort()]), p.hubspot.map((c) => [c.key, c.new && Object.entries(c.new).sort()])]);\n  if (shape(mine) !== shape(item)) return out('report', { report: report('failed', 'not written. n8n worked out a different answer from the live records.', 'Rules disagree') });\n}\n\nconst hsText = !hsWrites.length ? 'HubSpot already had the new values' : `HubSpot contact ${[...new Set(hsWrites.map((w) => w.what))].join(' and ')}`;\nconst atText = !atWrites.length ? 'Airtable already had the new values' : `${atWrites.length} Airtable ${atWrites.length === 1 ? 'record' : 'records'} updated`;\nreturn out('write', { at_writes: atWrites, hs_writes: hsWrites, report: report('done', `${atText}, ${hsText}.${item.note ? ' ' + item.note : ''}`, item.note) });\n"
+      }
+    },
+    {
+      "id": "what-now-",
+      "name": "What now?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2140,
+        -100
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "0",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "write",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "write"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "1",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "report",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "report"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "2",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "wait",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "wait"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "pretend-a-rate-limit-",
+      "name": "Pretend a rate limit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2340,
+        -200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $('Next person').first().json.pretend_limit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "get-a-pretend-429",
+      "name": "Get a pretend 429",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2540,
+        -320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/pretend-limit",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "airtable-to-write-",
+      "name": "Airtable to write?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2540,
+        -160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $('Recheck against live records').first().json.at_writes.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "write-to-airtable",
+      "name": "Write to Airtable",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2740,
+        -240
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "https://api.airtable.com/v0/YOUR_BASE_ID/Enrolments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ performUpsert: { fieldsToMergeOn: ['record_key'] }, records: $('Recheck against live records').first().json.at_writes }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "YOUR_AIRTABLE_CREDENTIAL",
+          "name": "Airtable CRM Demo"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "airtable-s-answer",
+      "name": "Airtable’s answer",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2940,
+        -240
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "0",
+                    "leftValue": "={{ $json.statusCode === 429 ? 'wait' : $json.statusCode >= 400 ? 'failed' : 'ok' }}",
+                    "rightValue": "ok",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "ok"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "1",
+                    "leftValue": "={{ $json.statusCode === 429 ? 'wait' : $json.statusCode >= 400 ? 'failed' : 'ok' }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "2",
+                    "leftValue": "={{ $json.statusCode === 429 ? 'wait' : $json.statusCode >= 400 ? 'failed' : 'ok' }}",
+                    "rightValue": "wait",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "wait"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "hubspot-to-write-",
+      "name": "HubSpot to write?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3140,
+        -160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $('Recheck against live records').first().json.hs_writes.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "one-call-per-contact",
+      "name": "One call per contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3140,
+        20
+      ],
+      "parameters": {
+        "jsCode": "return $('Recheck against live records').first().json.hs_writes.map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "write-to-hubspot",
+      "name": "Write to HubSpot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3320,
+        20
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 120
+            }
+          }
+        }
+      },
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "YOUR_HUBSPOT_CREDENTIAL",
+          "name": "HubSpot Service Key account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "read-the-answers",
+      "name": "Read the answers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3500,
+        20
+      ],
+      "parameters": {
+        "jsCode": "// One answer for all of this person's HubSpot writes.\nconst all = $input.all().map((i) => i.json);\nconst limited = all.find((r) => r.statusCode === 429);\nif (limited) return [{ json: { result: 'wait', system: 'HubSpot', seconds: Number(limited.headers['retry-after']) || 10 } }];\nconst bad = all.find((r) => r.statusCode >= 400 || r.statusCode === 207);\nreturn [{ json: { result: bad ? 'failed' : 'ok', system: 'HubSpot', code: bad?.statusCode } }];\n"
+      }
+    },
+    {
+      "id": "hubspot-s-answer",
+      "name": "HubSpot’s answer",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3680,
+        20
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "0",
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "ok",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "ok"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "1",
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "2",
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "wait",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "wait"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "pretend-to-stop-here-",
+      "name": "Pretend to stop here?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3500,
+        -200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $('Next person').first().json.stop_after }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "stop-without-reporting",
+      "name": "Stop without reporting",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3700,
+        -300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Next person').first().json.job, type: 'stop', text: 'Pretend crash: n8n wrote ' + $('Next person').first().json.item.label + ' and stopped before it could report back. Press Restart.' }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "report-written",
+      "name": "Report: written",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3700,
+        -140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Next person').first().json.job, type: 'item', ...$('Recheck against live records').first().json.report }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "report-not-written",
+      "name": "Report: not written",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Next person').first().json.job, type: 'item', ...$('Recheck against live records').first().json.report }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "report-refused",
+      "name": "Report: refused",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3140,
+        220
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Next person').first().json.job, type: 'item', seq: $('Next person').first().json.item.seq, status: 'failed', note: 'Refused by the system', text: $('Next person').first().json.item.label + ': ' + ($json.system || 'Airtable') + ' refused the change (' + ($json.code || $json.statusCode) + '), so it was not finished.' }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "log-the-wait",
+      "name": "Log the wait",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2540,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm-cleanup.mosalah-77.workers.dev/api/n8n/event",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $('Next person').first().json.job, type: 'wait', pretend: !!$('Next person').first().json.pretend_limit, system: $json.system || 'Airtable', seconds: $json.seconds || Number($json.headers?.['retry-after']) || 30 }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HEADER_AUTH_CREDENTIAL",
+          "name": "CRM cleanup demo page key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "wait-it-out",
+      "name": "Wait it out",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2340,
+        240
+      ],
+      "parameters": {
+        "amount": "={{ $('Log the wait').first().json.seconds }}",
+        "unit": "seconds"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Needs a reset?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs a reset?": {
+      "main": [
+        [
+          {
+            "node": "Reset the demo list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pretend a colleague edits?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset the demo list": {
+      "main": [
+        [
+          {
+            "node": "Pretend a colleague edits?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pretend a colleague edits?": {
+      "main": [
+        [
+          {
+            "node": "Edit one record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Next person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit one record": {
+      "main": [
+        [
+          {
+            "node": "Log the edit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log the edit": {
+      "main": [
+        [
+          {
+            "node": "Next person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Next person": {
+      "main": [
+        [
+          {
+            "node": "Anyone left?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anyone left?": {
+      "main": [
+        [
+          {
+            "node": "Read Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Airtable": {
+      "main": [
+        [
+          {
+            "node": "Read HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Recheck against live records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck against live records": {
+      "main": [
+        [
+          {
+            "node": "What now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What now?": {
+      "main": [
+        [
+          {
+            "node": "Pretend a rate limit?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report: not written",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log the wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pretend a rate limit?": {
+      "main": [
+        [
+          {
+            "node": "Get a pretend 429",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Airtable to write?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a pretend 429": {
+      "main": [
+        [
+          {
+            "node": "Airtable’s answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable to write?": {
+      "main": [
+        [
+          {
+            "node": "Write to Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HubSpot to write?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write to Airtable": {
+      "main": [
+        [
+          {
+            "node": "Airtable’s answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable’s answer": {
+      "main": [
+        [
+          {
+            "node": "HubSpot to write?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report: refused",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log the wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot to write?": {
+      "main": [
+        [
+          {
+            "node": "One call per contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pretend to stop here?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One call per contact": {
+      "main": [
+        [
+          {
+            "node": "Write to HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write to HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Read the answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the answers": {
+      "main": [
+        [
+          {
+            "node": "HubSpot’s answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot’s answer": {
+      "main": [
+        [
+          {
+            "node": "Pretend to stop here?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report: refused",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log the wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pretend to stop here?": {
+      "main": [
+        [
+          {
+            "node": "Stop without reporting",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report: written",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report: written": {
+      "main": [
+        [
+          {
+            "node": "Next person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report: not written": {
+      "main": [
+        [
+          {
+            "node": "Next person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report: refused": {
+      "main": [
+        [
+          {
+            "node": "Next person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log the wait": {
+      "main": [
+        [
+          {
+            "node": "Wait it out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait it out": {
+      "main": [
+        [
+          {
+            "node": "Next person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "crmCleanup4Crsh"
+  }
+}
