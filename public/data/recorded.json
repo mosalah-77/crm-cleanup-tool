@@ -1,0 +1,356 @@
+{
+ "run": {
+  "id": "5d57dc3f-fe4a-4931-b2f3-84efa4ab91ac",
+  "list": "b",
+  "kind": "write",
+  "scenario": "stop",
+  "status": "done",
+  "created_at": "2026-12-16T03:51:19.463Z",
+  "finished_at": "2026-12-16T03:52:10.286Z",
+  "undo_of": null,
+  "undone_by": "3dbbfa6e-c655-46b1-b305-bbbe933a44a1",
+  "ahead": 0,
+  "logs": [
+   {
+    "id": 98,
+    "at": "2026-12-16T03:51:19.463Z",
+    "level": "info",
+    "text": "You approved 7 matches. Waiting for n8n to collect the job.",
+    "until": null
+   },
+   {
+    "id": 99,
+    "at": "2026-12-16T03:51:31.444Z",
+    "level": "info",
+    "text": "n8n collected the job.",
+    "until": null
+   },
+   {
+    "id": 100,
+    "at": "2026-12-16T03:51:36.813Z",
+    "level": "info",
+    "text": "Reset list B to its starting state: 12 Airtable rows put back, 4 HubSpot contacts from the last run removed.",
+    "until": null
+   },
+   {
+    "id": 101,
+    "at": "2026-12-16T03:51:39.320Z",
+    "level": "good",
+    "text": "Fatma Gamal: 2 Airtable records updated, HubSpot contact created.",
+    "until": null
+   },
+   {
+    "id": 102,
+    "at": "2026-12-16T03:51:41.741Z",
+    "level": "good",
+    "text": "Mohammed Ahmed: 2 Airtable records updated, HubSpot contact created.",
+    "until": null
+   },
+   {
+    "id": 103,
+    "at": "2026-12-16T03:51:44.175Z",
+    "level": "good",
+    "text": "Abd El Rahman Mansour: 2 Airtable records updated, HubSpot contact created.",
+    "until": null
+   },
+   {
+    "id": 104,
+    "at": "2026-12-16T03:51:46.594Z",
+    "level": "pretend",
+    "text": "Pretend crash: n8n wrote Ziad Fawzy and stopped before it could report back. Press Restart.",
+    "until": null
+   },
+   {
+    "id": 105,
+    "at": "2026-12-16T03:51:47.905Z",
+    "level": "info",
+    "text": "Restart asked for. Waiting for n8n to collect the job.",
+    "until": null
+   },
+   {
+    "id": 106,
+    "at": "2026-12-16T03:52:01.450Z",
+    "level": "info",
+    "text": "n8n collected the job.",
+    "until": null
+   },
+   {
+    "id": 107,
+    "at": "2026-12-16T03:52:02.651Z",
+    "level": "good",
+    "text": "Ziad Fawzy: both systems already hold these values, so nothing was written twice.",
+    "until": null
+   },
+   {
+    "id": 108,
+    "at": "2026-12-16T03:52:05.172Z",
+    "level": "good",
+    "text": "Laila Farouk: 2 Airtable records updated, HubSpot contact created.",
+    "until": null
+   },
+   {
+    "id": 109,
+    "at": "2026-12-16T03:52:07.759Z",
+    "level": "good",
+    "text": "Amina Ibrahim: 2 Airtable records updated, HubSpot contact created.",
+    "until": null
+   },
+   {
+    "id": 110,
+    "at": "2026-12-16T03:52:10.267Z",
+    "level": "good",
+    "text": "Mostafa Nabil: 2 Airtable records updated, HubSpot contact created.",
+    "until": null
+   },
+   {
+    "id": 111,
+    "at": "2026-12-16T03:52:10.286Z",
+    "level": "good",
+    "text": "Finished: 7 of 7 written.",
+    "until": null
+   }
+  ],
+  "items": [
+   {
+    "seq": 1,
+    "label": "Fatma Gamal",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-023",
+    "members": [
+     "demo-b-001",
+     "demo-b-023"
+    ]
+   },
+   {
+    "seq": 2,
+    "label": "Mohammed Ahmed",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-002",
+    "members": [
+     "demo-b-002",
+     "demo-b-026"
+    ]
+   },
+   {
+    "seq": 3,
+    "label": "Abd El Rahman Mansour",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-028",
+    "members": [
+     "demo-b-004",
+     "demo-b-028"
+    ]
+   },
+   {
+    "seq": 4,
+    "label": "Ziad Fawzy",
+    "status": "already",
+    "note": "Already written",
+    "keep": "demo-b-033",
+    "members": [
+     "demo-b-006",
+     "demo-b-033"
+    ]
+   },
+   {
+    "seq": 5,
+    "label": "Laila Farouk",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-008",
+    "members": [
+     "demo-b-008",
+     "demo-b-038"
+    ]
+   },
+   {
+    "seq": 6,
+    "label": "Amina Ibrahim",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-041",
+    "members": [
+     "demo-b-009",
+     "demo-b-041"
+    ]
+   },
+   {
+    "seq": 7,
+    "label": "Mostafa Nabil",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-043",
+    "members": [
+     "demo-b-010",
+     "demo-b-043"
+    ]
+   }
+  ]
+ },
+ "undo": {
+  "id": "3dbbfa6e-c655-46b1-b305-bbbe933a44a1",
+  "list": "b",
+  "kind": "undo",
+  "scenario": "none",
+  "status": "done",
+  "created_at": "2026-12-16T03:57:36.457Z",
+  "finished_at": "2026-12-16T03:58:12.384Z",
+  "undo_of": "5d57dc3f-fe4a-4931-b2f3-84efa4ab91ac",
+  "undone_by": null,
+  "ahead": 0,
+  "logs": [
+   {
+    "id": 112,
+    "at": "2026-12-16T03:57:36.457Z",
+    "level": "info",
+    "text": "Undo asked for 7 people. Waiting for n8n to collect the job.",
+    "until": null
+   },
+   {
+    "id": 113,
+    "at": "2026-12-16T03:57:54.163Z",
+    "level": "info",
+    "text": "n8n collected the job.",
+    "until": null
+   },
+   {
+    "id": 114,
+    "at": "2026-12-16T03:57:57.172Z",
+    "level": "good",
+    "text": "Mostafa Nabil: 2 Airtable records updated, HubSpot contact removed.",
+    "until": null
+   },
+   {
+    "id": 115,
+    "at": "2026-12-16T03:58:00.567Z",
+    "level": "good",
+    "text": "Amina Ibrahim: 2 Airtable records updated, HubSpot contact removed.",
+    "until": null
+   },
+   {
+    "id": 116,
+    "at": "2026-12-16T03:58:02.865Z",
+    "level": "good",
+    "text": "Laila Farouk: 2 Airtable records updated, HubSpot contact removed.",
+    "until": null
+   },
+   {
+    "id": 117,
+    "at": "2026-12-16T03:58:05.300Z",
+    "level": "good",
+    "text": "Ziad Fawzy: 2 Airtable records updated, HubSpot contact removed.",
+    "until": null
+   },
+   {
+    "id": 118,
+    "at": "2026-12-16T03:58:07.629Z",
+    "level": "good",
+    "text": "Abd El Rahman Mansour: 2 Airtable records updated, HubSpot contact removed.",
+    "until": null
+   },
+   {
+    "id": 119,
+    "at": "2026-12-16T03:58:10.065Z",
+    "level": "good",
+    "text": "Mohammed Ahmed: 2 Airtable records updated, HubSpot contact removed.",
+    "until": null
+   },
+   {
+    "id": 120,
+    "at": "2026-12-16T03:58:12.361Z",
+    "level": "good",
+    "text": "Fatma Gamal: 2 Airtable records updated, HubSpot contact removed.",
+    "until": null
+   },
+   {
+    "id": 121,
+    "at": "2026-12-16T03:58:12.384Z",
+    "level": "good",
+    "text": "Finished: 7 of 7 undone.",
+    "until": null
+   }
+  ],
+  "items": [
+   {
+    "seq": 1,
+    "label": "Mostafa Nabil",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-043",
+    "members": [
+     "demo-b-010",
+     "demo-b-043"
+    ]
+   },
+   {
+    "seq": 2,
+    "label": "Amina Ibrahim",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-041",
+    "members": [
+     "demo-b-009",
+     "demo-b-041"
+    ]
+   },
+   {
+    "seq": 3,
+    "label": "Laila Farouk",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-008",
+    "members": [
+     "demo-b-008",
+     "demo-b-038"
+    ]
+   },
+   {
+    "seq": 4,
+    "label": "Ziad Fawzy",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-033",
+    "members": [
+     "demo-b-006",
+     "demo-b-033"
+    ]
+   },
+   {
+    "seq": 5,
+    "label": "Abd El Rahman Mansour",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-028",
+    "members": [
+     "demo-b-004",
+     "demo-b-028"
+    ]
+   },
+   {
+    "seq": 6,
+    "label": "Mohammed Ahmed",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-002",
+    "members": [
+     "demo-b-002",
+     "demo-b-026"
+    ]
+   },
+   {
+    "seq": 7,
+    "label": "Fatma Gamal",
+    "status": "done",
+    "note": "",
+    "keep": "demo-b-023",
+    "members": [
+     "demo-b-001",
+     "demo-b-023"
+    ]
+   }
+  ]
+ }
+}

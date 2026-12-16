@@ -1,0 +1,277 @@
+{
+ "about": "Old and new values for every record this run changed. All data is made up.",
+ "run": "5d57dc3f-fe4a-4931-b2f3-84efa4ab91ac",
+ "list": "b",
+ "started": "2026-12-16T03:51:19.463Z",
+ "finished": "2026-12-16T03:52:10.286Z",
+ "people": [
+  {
+   "name": "Fatma Gamal",
+   "kept": "demo-b-023",
+   "airtable": [
+    {
+     "key": "demo-b-001",
+     "old": {
+      "duplicate_of": ""
+     },
+     "new": {
+      "duplicate_of": "demo-b-023"
+     }
+    },
+    {
+     "key": "demo-b-023",
+     "old": {
+      "name_ar": "",
+      "phone": "+20 100 000 2001"
+     },
+     "new": {
+      "name_ar": "فاطمة جمال",
+      "phone": "+201000002001"
+     }
+    }
+   ],
+   "hubspot": [
+    {
+     "key": "demo-b-023",
+     "old": "no contact",
+     "new": {
+      "firstname": "Fatma",
+      "lastname": "Gamal",
+      "email": "fatma.gamal.1001@example.com",
+      "phone": "+201000002001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Mohammed Ahmed",
+   "kept": "demo-b-002",
+   "airtable": [
+    {
+     "key": "demo-b-002",
+     "old": {
+      "name": "",
+      "phone": "٠١٠٠٠٠٠٢٠٠٢"
+     },
+     "new": {
+      "name": "Mohammed Ahmed",
+      "phone": "+201000002002"
+     }
+    },
+    {
+     "key": "demo-b-026",
+     "old": {
+      "duplicate_of": ""
+     },
+     "new": {
+      "duplicate_of": "demo-b-002"
+     }
+    }
+   ],
+   "hubspot": [
+    {
+     "key": "demo-b-002",
+     "old": "no contact",
+     "new": {
+      "firstname": "Mohammed",
+      "lastname": "Ahmed",
+      "email": "mohamed.ahmed.1002@example.com",
+      "phone": "+201000002002"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Abd El Rahman Mansour",
+   "kept": "demo-b-028",
+   "airtable": [
+    {
+     "key": "demo-b-004",
+     "old": {
+      "duplicate_of": ""
+     },
+     "new": {
+      "duplicate_of": "demo-b-028"
+     }
+    },
+    {
+     "key": "demo-b-028",
+     "old": {
+      "name_ar": "",
+      "phone": "01000002004"
+     },
+     "new": {
+      "name_ar": "عبد الرحمن منصور",
+      "phone": "+201000002004"
+     }
+    }
+   ],
+   "hubspot": [
+    {
+     "key": "demo-b-028",
+     "old": "no contact",
+     "new": {
+      "firstname": "Abd El Rahman",
+      "lastname": "Mansour",
+      "email": "abdelrahman.mansour.1004@example.com",
+      "phone": "+201000002004"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Ziad Fawzy",
+   "kept": "demo-b-033",
+   "airtable": [
+    {
+     "key": "demo-b-006",
+     "old": {
+      "duplicate_of": ""
+     },
+     "new": {
+      "duplicate_of": "demo-b-033"
+     }
+    },
+    {
+     "key": "demo-b-033",
+     "old": {
+      "name_ar": "",
+      "phone": "01000002006"
+     },
+     "new": {
+      "name_ar": "زياد فوزي",
+      "phone": "+201000002006"
+     }
+    }
+   ],
+   "hubspot": [
+    {
+     "key": "demo-b-033",
+     "old": "no contact",
+     "new": {
+      "firstname": "Ziad",
+      "lastname": "Fawzy",
+      "email": "ziad.fawzy.1006@example.com",
+      "phone": "+201000002006"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Laila Farouk",
+   "kept": "demo-b-008",
+   "airtable": [
+    {
+     "key": "demo-b-008",
+     "old": {
+      "name": "",
+      "phone": "01000002008"
+     },
+     "new": {
+      "name": "Laila Farouk",
+      "phone": "+201000002008"
+     }
+    },
+    {
+     "key": "demo-b-038",
+     "old": {
+      "duplicate_of": ""
+     },
+     "new": {
+      "duplicate_of": "demo-b-008"
+     }
+    }
+   ],
+   "hubspot": [
+    {
+     "key": "demo-b-008",
+     "old": "no contact",
+     "new": {
+      "firstname": "Laila",
+      "lastname": "Farouk",
+      "email": "laila.farouk.1008@example.com",
+      "phone": "+201000002008"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Amina Ibrahim",
+   "kept": "demo-b-041",
+   "airtable": [
+    {
+     "key": "demo-b-009",
+     "old": {
+      "duplicate_of": ""
+     },
+     "new": {
+      "duplicate_of": "demo-b-041"
+     }
+    },
+    {
+     "key": "demo-b-041",
+     "old": {
+      "name_ar": "",
+      "email": "",
+      "phone": "01000002009"
+     },
+     "new": {
+      "name_ar": "أمينة إبراهيم",
+      "email": "amina.ibrahim.1009@example.com",
+      "phone": "+201000002009"
+     }
+    }
+   ],
+   "hubspot": [
+    {
+     "key": "demo-b-041",
+     "old": "no contact",
+     "new": {
+      "firstname": "Amina",
+      "lastname": "Ibrahim",
+      "email": "amina.ibrahim.1009@example.com",
+      "phone": "+201000002009"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Mostafa Nabil",
+   "kept": "demo-b-043",
+   "airtable": [
+    {
+     "key": "demo-b-010",
+     "old": {
+      "duplicate_of": ""
+     },
+     "new": {
+      "duplicate_of": "demo-b-043"
+     }
+    },
+    {
+     "key": "demo-b-043",
+     "old": {
+      "name_ar": "",
+      "phone": "01000002010"
+     },
+     "new": {
+      "name_ar": "مصطفى نبيل",
+      "phone": "+201000002010"
+     }
+    }
+   ],
+   "hubspot": [
+    {
+     "key": "demo-b-043",
+     "old": "no contact",
+     "new": {
+      "firstname": "Mostafa",
+      "lastname": "Nabil",
+      "email": "mostafa.nabil.1010@example.com",
+      "phone": "+201000002010"
+     }
+    }
+   ]
+  }
+ ]
+}

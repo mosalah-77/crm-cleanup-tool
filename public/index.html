@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM cleanup</title>
+<meta name="description" content="Check which student records are duplicates. n8n then updates Airtable and HubSpot, and you can undo the run.">
+<meta name="theme-color" content="#191718">
+<meta property="og:title" content="CRM cleanup">
+<meta property="og:description" content="Check which student records are duplicates. n8n then updates Airtable and HubSpot, and you can undo the run.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://crm-cleanup.mosalah-77.workers.dev/">
+<meta property="og:image" content="https://crm-cleanup.mosalah-77.workers.dev/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://crm-cleanup.mosalah-77.workers.dev/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#pane">Skip to the records</a>
+<header class="bar">
+  <span class="logo"><img src="/favicon.svg" alt="">CRM cleanup</span>
+  <fieldset class="lists" id="lists">
+    <legend class="vh">Choose a list</legend>
+    <label><input type="radio" name="list" value="a" checked><span>Two branches</span></label>
+    <label><input type="radio" name="list" value="b"><span>Two languages</span></label>
+    <label><input type="radio" name="list" value="c"><span>HubSpot and a partner</span></label>
+  </fieldset>
+  <span class="awake" id="awake" role="status"></span>
+  <a class="code" href="https://github.com/mosalah-77/crm-cleanup-tool" target="_blank" rel="noopener noreferrer">GitHub</a>
+  <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+    <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z"/></svg>
+    <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M15.5 4.5l-1.1 1.1M5.6 14.4l-1.1 1.1"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="pane" tabindex="-1"></section>
+  <nav id="index" aria-label="Matches in this list"></nav>
+</main>
+<footer class="foot">The training centre and its students are made up. The Airtable base and the HubSpot account are real.</footer>
+<noscript><p class="foot">This page needs JavaScript, because the cleaning and matching run in your browser.</p></noscript>
+
+<script src="/rules.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
