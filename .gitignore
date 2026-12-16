@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+n8n/config.local.json
+n8n/.build/
+.DS_Store
+.playwright-mcp/
+n8n/config.dev.json

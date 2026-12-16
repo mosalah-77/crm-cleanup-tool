@@ -1,0 +1,107 @@
+{
+  "same_person": [
+    [
+      "demo-b-001",
+      "demo-b-023"
+    ],
+    [
+      "demo-b-002",
+      "demo-b-026"
+    ],
+    [
+      "demo-b-004",
+      "demo-b-028"
+    ],
+    [
+      "demo-b-006",
+      "demo-b-033"
+    ],
+    [
+      "demo-b-007",
+      "demo-b-036"
+    ],
+    [
+      "demo-b-008",
+      "demo-b-038"
+    ],
+    [
+      "demo-b-009",
+      "demo-b-041"
+    ],
+    [
+      "demo-b-010",
+      "demo-b-043"
+    ]
+  ],
+  "planted": [
+    {
+      "note": "Arabic name in one record, English in the other",
+      "rows": [
+        "demo-b-001",
+        "demo-b-023"
+      ]
+    },
+    {
+      "note": "محمد أحمد and Mohammed Ahmed",
+      "rows": [
+        "demo-b-002",
+        "demo-b-026"
+      ]
+    },
+    {
+      "note": "A different Mohamed Ahmed",
+      "rows": [
+        "demo-b-003"
+      ]
+    },
+    {
+      "note": "عبد الرحمن written as two words, Abd El Rahman as three",
+      "rows": [
+        "demo-b-004",
+        "demo-b-028"
+      ]
+    },
+    {
+      "note": "Sisters on their mother’s phone",
+      "rows": [
+        "demo-b-005",
+        "demo-b-031"
+      ]
+    },
+    {
+      "note": "A name outside the table: same phone, so a person checks",
+      "rows": [
+        "demo-b-006",
+        "demo-b-033"
+      ]
+    },
+    {
+      "note": "One record has a name the rules don’t know and no contact details",
+      "rows": [
+        "demo-b-007",
+        "demo-b-036"
+      ]
+    },
+    {
+      "note": "لَيلى with vowel marks, and ليلي with a different last letter",
+      "rows": [
+        "demo-b-008",
+        "demo-b-038"
+      ]
+    },
+    {
+      "note": "Same person in two scripts; contact details missing",
+      "rows": [
+        "demo-b-009",
+        "demo-b-041"
+      ]
+    },
+    {
+      "note": "Same email in two scripts",
+      "rows": [
+        "demo-b-010",
+        "demo-b-043"
+      ]
+    }
+  ]
+}

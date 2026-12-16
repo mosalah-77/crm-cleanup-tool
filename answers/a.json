@@ -1,0 +1,143 @@
+{
+  "same_person": [
+    [
+      "demo-a-001",
+      "demo-a-030"
+    ],
+    [
+      "demo-a-002",
+      "demo-a-033"
+    ],
+    [
+      "demo-a-003",
+      "demo-a-035",
+      "demo-a-038"
+    ],
+    [
+      "demo-a-005",
+      "demo-a-042"
+    ],
+    [
+      "demo-a-006",
+      "demo-a-045"
+    ],
+    [
+      "demo-a-007",
+      "demo-a-047"
+    ],
+    [
+      "demo-a-009",
+      "demo-a-052"
+    ],
+    [
+      "demo-a-010",
+      "demo-a-055"
+    ],
+    [
+      "demo-a-011",
+      "demo-a-057"
+    ],
+    [
+      "demo-a-012",
+      "demo-a-060"
+    ],
+    [
+      "demo-a-013",
+      "demo-a-062"
+    ]
+  ],
+  "planted": [
+    {
+      "note": "Same phone, one in +20 form; Muhammad and Mohamed",
+      "rows": [
+        "demo-a-001",
+        "demo-a-030"
+      ]
+    },
+    {
+      "note": "Phone typed in Arabic digits",
+      "rows": [
+        "demo-a-002",
+        "demo-a-033"
+      ]
+    },
+    {
+      "note": "One name spelt three ways, so three records",
+      "rows": [
+        "demo-a-003",
+        "demo-a-035",
+        "demo-a-038"
+      ]
+    },
+    {
+      "note": "Brother and sister on one phone and email",
+      "rows": [
+        "demo-a-004",
+        "demo-a-040"
+      ]
+    },
+    {
+      "note": "Same email, phone missing from one",
+      "rows": [
+        "demo-a-005",
+        "demo-a-042"
+      ]
+    },
+    {
+      "note": "They changed both their phone number and their email",
+      "rows": [
+        "demo-a-006",
+        "demo-a-045"
+      ]
+    },
+    {
+      "note": "Same name, course and start date; contact details missing",
+      "rows": [
+        "demo-a-007",
+        "demo-a-047"
+      ]
+    },
+    {
+      "note": "Two different people called Mohamed Ahmed",
+      "rows": [
+        "demo-a-008",
+        "demo-a-050"
+      ]
+    },
+    {
+      "note": "Branches disagree on status",
+      "rows": [
+        "demo-a-009",
+        "demo-a-052"
+      ]
+    },
+    {
+      "note": "Same phone, new email",
+      "rows": [
+        "demo-a-010",
+        "demo-a-055"
+      ]
+    },
+    {
+      "note": "Sara and Sarah: a spelling the rules leave to a person",
+      "rows": [
+        "demo-a-011",
+        "demo-a-057"
+      ]
+    },
+    {
+      "note": "One start date could be 3 April or 4 March",
+      "rows": [
+        "demo-a-012",
+        "demo-a-060"
+      ]
+    },
+    {
+      "note": "Plain repeat with stray spaces",
+      "rows": [
+        "demo-a-013",
+        "demo-a-062"
+      ]
+    }
+  ]
+}

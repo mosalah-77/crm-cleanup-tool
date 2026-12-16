@@ -1,0 +1,116 @@
+{
+  "same_person": [
+    [
+      "demo-c-001",
+      "demo-c-036"
+    ],
+    [
+      "demo-c-002",
+      "demo-c-038"
+    ],
+    [
+      "demo-c-004",
+      "demo-c-045"
+    ],
+    [
+      "demo-c-005",
+      "demo-c-048"
+    ],
+    [
+      "demo-c-006",
+      "demo-c-050"
+    ],
+    [
+      "demo-c-007",
+      "demo-c-053"
+    ],
+    [
+      "demo-c-009",
+      "demo-c-058"
+    ],
+    [
+      "demo-c-010",
+      "demo-c-060"
+    ]
+  ],
+  "planted": [
+    {
+      "note": "HubSpot says active, the partner says dropped",
+      "rows": [
+        "demo-c-001",
+        "demo-c-036"
+      ]
+    },
+    {
+      "note": "HubSpot has no phone, the partner does",
+      "rows": [
+        "demo-c-002",
+        "demo-c-038"
+      ]
+    },
+    {
+      "note": "Three colleagues on one office email",
+      "rows": [
+        "demo-c-003",
+        "demo-c-041",
+        "demo-c-043"
+      ]
+    },
+    {
+      "note": "The partner’s email is cut short",
+      "rows": [
+        "demo-c-004",
+        "demo-c-045"
+      ]
+    },
+    {
+      "note": "Both records are already in HubSpot",
+      "rows": [
+        "demo-c-005",
+        "demo-c-048"
+      ]
+    },
+    {
+      "note": "Same email, new phone",
+      "rows": [
+        "demo-c-006",
+        "demo-c-050"
+      ]
+    },
+    {
+      "note": "They changed both their phone number and their email",
+      "rows": [
+        "demo-c-007",
+        "demo-c-053"
+      ]
+    },
+    {
+      "note": "Same name, course and date, but two people",
+      "rows": [
+        "demo-c-008",
+        "demo-c-055"
+      ]
+    },
+    {
+      "note": "Partner writes dates the other way round",
+      "rows": [
+        "demo-c-009",
+        "demo-c-058"
+      ]
+    },
+    {
+      "note": "A London landline in one record",
+      "rows": [
+        "demo-c-010",
+        "demo-c-060"
+      ]
+    },
+    {
+      "note": "A parent enrolled with a child’s phone",
+      "rows": [
+        "demo-c-011",
+        "demo-c-063"
+      ]
+    }
+  ]
+}

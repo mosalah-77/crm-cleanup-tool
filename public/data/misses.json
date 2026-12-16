@@ -1,0 +1,29 @@
+{
+  "a": [
+    {
+      "rows": [
+        "demo-a-006",
+        "demo-a-045"
+      ],
+      "why": "They changed both their phone number and their email"
+    }
+  ],
+  "b": [
+    {
+      "rows": [
+        "demo-b-007",
+        "demo-b-036"
+      ],
+      "why": "One record has a name the rules don’t know and no contact details"
+    }
+  ],
+  "c": [
+    {
+      "rows": [
+        "demo-c-007",
+        "demo-c-053"
+      ],
+      "why": "They changed both their phone number and their email"
+    }
+  ]
+}
