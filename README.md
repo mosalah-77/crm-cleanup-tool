@@ -2,11 +2,17 @@
 
 The same student is in the CRM twice, once as محمد أحمد and once as Mohammed Ahmed, with the phone number typed two different ways. This tool finds both records and shows why they match. A person decides, then n8n updates Airtable and HubSpot. Every run can be undone.
 
-**[Try it](https://crm-cleanup.mosalah-77.workers.dev)** · [Watch a 36-second run](docs/walkthrough.mp4) · [n8n workflows](n8n/workflows) · [Matching rules](public/rules.js)
+**[Try it](https://crm-cleanup.mosalah-77.workers.dev)** · [Watch the demo](#demo) · [n8n workflows](n8n/workflows) · [Matching rules](public/rules.js)
 
 ![A real run: matches are approved, n8n writes them, crashes halfway, restarts and writes nothing twice](docs/walkthrough.gif)
 
 This is a portfolio project. The training centre and everyone in its lists are made up, and no business uses this. The Airtable base and the HubSpot account behind it are real.
+
+## Demo
+
+https://github.com/user-attachments/assets/3508c43c-ff08-4688-bde1-d1403f01db3d
+
+The video is 100 seconds long, with captions and no sound. It shows one run from start to finish, with the Airtable table before, after and undone. The waiting parts are sped up and labelled. The file is also in [docs/demo.mp4](docs/demo.mp4).
 
 ## Try it
 
