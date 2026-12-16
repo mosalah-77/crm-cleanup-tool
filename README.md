@@ -18,15 +18,7 @@ n8n runs on my Mac. When the Mac is asleep the page says so, keeps your job for 
 
 ## How a job travels
 
-```mermaid
-flowchart LR
-  B[Browser<br/>cleaning and matching] -->|choices only| W[Cloudflare Worker]
-  W <--> D[(D1: jobs, changes, log)]
-  N[n8n on my Mac] -->|any work? every 15 s| W
-  N <--> A[Airtable]
-  N <--> H[HubSpot]
-  N -->|result for each person| W
-```
+![The browser sends choices to a Cloudflare Worker, which keeps the jobs. n8n on my Mac asks the Worker for work every 15 seconds, then writes to Airtable and HubSpot.](docs/how-a-job-travels.png)
 
 n8n always calls out, so nothing on the internet can reach the machine it runs on.
 
