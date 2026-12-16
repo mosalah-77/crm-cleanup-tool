@@ -1,0 +1,64 @@
+# Public checks: leaked secrets, known-vulnerable dependencies, page speed, accessibility,
+# best practices (security headers, console errors, image sizing) and, when SEO_CHECK is on, SEO.
+# Copy to .github/workflows/public-checks.yml in every public repo.
+# If the project has a live website, put its URL in SITE_URL below; leave it empty otherwise.
+# A secret that is public on purpose (such as a Supabase publishable key) goes in .gitleaksignore,
+# using the fingerprint gitleaks prints.
+name: Public checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays: catches new advisories, and slowdowns after a deploy
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: "https://crm-cleanup.mosalah-77.workers.dev/"
+  SEO_CHECK: "false" # "true" for a site meant to be found through search (adds an SEO floor of 90)
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan the whole history, not just the last commit
+      - name: Scan for leaked secrets (gitleaks)
+        uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1
+        with:
+          args: git --redact --verbose --exit-code 1 .
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: npm packages with known high-severity holes
+        if: hashFiles('package-lock.json') != ''
+        run: npm audit --audit-level=high --omit=dev
+      - name: Python packages with known holes
+        if: hashFiles('requirements.txt') != ''
+        run: pipx run pip-audit -r requirements.txt
+
+  speed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip when there is no live site
+        if: env.SITE_URL == ''
+        run: echo "SITE_URL is empty, so there is no page to measure."
+      - name: Speed, accessibility and best-practices floor
+        if: env.SITE_URL != ''
+        run: |
+          seo=""
+          if [ "$SEO_CHECK" = "true" ]; then seo=',"categories:seo":["error",{"minScore":0.9}]'; fi
+          echo '{"ci":{"assert":{"assertions":{"categories:performance":["error",{"minScore":0.8}],"categories:accessibility":["error",{"minScore":0.9}],"categories:best-practices":["error",{"minScore":0.9}]'"$seo"'}}}}' > lighthouserc.json
+          cat lighthouserc.json
+      - name: Lighthouse (mobile, 3 runs)
+        if: env.SITE_URL != ''
+        uses: treosh/lighthouse-ci-action@12.6.2
+        with:
+          urls: ${{ env.SITE_URL }}
+          runs: 3
+          configPath: ./lighthouserc.json
